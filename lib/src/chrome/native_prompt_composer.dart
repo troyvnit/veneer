@@ -558,8 +558,9 @@ class _NativePromptComposerState extends _ComposerHostState<NativePromptComposer
 /// 48 pt circles 10 pt apart. Leading side action: a 48 pt circle 8 pt
 /// before the capsule while it isn't focused.
 /// Idle: inset by the home indicator area + 4 pt (12 pt without one), or
-/// 9 pt above a tab bar with 20 pt margins; focused: 12 pt margins, 12 pt
-/// above the keyboard.
+/// 9 pt above a tab bar with 20 pt margins; above a system navigation bar
+/// taller than a home indicator (Android's three buttons), 4 pt above it with
+/// 20 pt margins. Focused: 12 pt margins, 12 pt above the keyboard.
 class _FallbackPromptComposer extends StatefulWidget {
   const _FallbackPromptComposer({required this.composer, required this.controller});
 
@@ -597,6 +598,8 @@ class _FallbackPromptComposerState extends State<_FallbackPromptComposer> implem
   static const _replyInset = 8.0;
   static const _replyHeight = 54.0;
   static const _suggestionsGap = 8.0;
+  static const _barMargin = 20.0;
+  static const _homeIndicatorMax = 34.0;
   static const _duration = Duration(milliseconds: 350);
   static const _curve = Curves.easeOutCubic;
   // A gentle overshoot, like UIKit's spring with a little bounce.
@@ -709,11 +712,14 @@ class _FallbackPromptComposerState extends State<_FallbackPromptComposer> implem
     final double restBottom;
     final double restMargin;
     if (hasBar) {
-      restMargin = 20;
+      restMargin = _barMargin;
       restBottom = mq.padding.bottom + 9;
     } else {
-      final inset = _c.idleInset ?? (systemBottom > 0 ? systemBottom + 4 : 12.0);
-      restMargin = inset;
+      final idle = _c.idleInset;
+      final inset = idle ?? (systemBottom > 0 ? systemBottom + 4 : 12.0);
+      // A home indicator's inset doubles as the side margin (concentric with
+      // the display's corners); a taller system navigation bar isn't a corner.
+      restMargin = idle == null && systemBottom > _homeIndicatorMax ? _barMargin : inset;
       restBottom = inset;
     }
     final focused = _focus.hasFocus;

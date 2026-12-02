@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.5
+
+- **Composer:** on Android with three-button navigation, the prompt composer's Flutter version keeps
+  20 pt side margins while idle. It used the navigation bar's height as its side margin too, which
+  left the capsule noticeably narrow.
+
 ## 0.25.4
 
 - **Composer:** a composer that appears with text already in its controller (a restored draft, a

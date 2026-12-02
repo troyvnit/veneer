@@ -1134,6 +1134,37 @@ void main() {
     expect(calls, isEmpty);
   });
 
+  testWidgets('prompt composer replica rests above a system navigation bar with bar margins', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    addTearDown(tester.view.reset);
+
+    Future<Rect> capsuleWith(double systemBottom, {double? idleInset}) async {
+      tester.view.padding = FakeViewPadding(bottom: systemBottom);
+      tester.view.viewPadding = FakeViewPadding(bottom: systemBottom);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NativePromptComposer(idleInset: idleInset, child: const SizedBox.expand()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getRect(find.byType(AnimatedContainer).first);
+    }
+
+    final overButtons = await capsuleWith(48);
+    expect(overButtons.bottom, 800 - 52);
+    expect(overButtons.left, 20);
+    expect(overButtons.right, 400 - 20);
+
+    final overIndicator = await capsuleWith(34);
+    expect(overIndicator.bottom, 800 - 38);
+    expect(overIndicator.left, 38);
+
+    final explicit = await capsuleWith(48, idleInset: 21);
+    expect(explicit.bottom, 800 - 21);
+    expect(explicit.left, 21);
+  });
+
   testWidgets('voice recording on the replica reports it is unavailable', (tester) async {
     final controller = NativeComposerController();
     NativeVoiceRecordingFailure? failure;
