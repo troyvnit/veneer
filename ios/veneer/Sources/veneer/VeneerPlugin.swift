@@ -312,6 +312,10 @@ public class VeneerPlugin: NSObject, FlutterPlugin {
       session?.dismiss(result: args["result"])
       result(session != nil)
 
+    case "expandSheet":
+      // From inside a sheet: rest the sheet showing this engine at its largest detent.
+      result(NativeSheetPresenter.shared.session(showing: registrar.viewController)?.expand() ?? false)
+
     case "fullScreenSheet":
       // From inside a sheet: move the sheet showing this engine to full screen.
       result(NativeSheetPresenter.shared.session(showing: registrar.viewController)?.enterFullScreen() ?? false)

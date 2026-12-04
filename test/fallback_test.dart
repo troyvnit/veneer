@@ -1223,6 +1223,37 @@ void main() {
     expect(find.byKey(const Key('content')), findsNothing);
   });
 
+  testWidgets('a sheet asked to expand rests at its largest detent', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.padding = const FakeViewPadding(top: 59, bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(top: 59, bottom: 34);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: Text('page'))));
+    final detents = <NativeSheetDetent>[];
+    unawaited(
+      showNativeSheet<Object?>(
+        context: tester.element(find.text('page')),
+        detents: const [NativeSheetDetent.medium, NativeSheetDetent.large],
+        onDetentChanged: detents.add,
+        builder: (context) => const SizedBox.expand(key: Key('content')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final medium = tester.getRect(find.byKey(const Key('content'))).top;
+    expect(medium, greaterThan(300));
+
+    await NativeSheet.expand(tester.element(find.byKey(const Key('content'))));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const Key('content'))).top, lessThan(medium - 300));
+    expect(detents, [NativeSheetDetent.large]);
+
+    await NativeSheet.expand(tester.element(find.byKey(const Key('content'))));
+    await tester.pumpAndSettle();
+    expect(detents, [NativeSheetDetent.large]);
+  });
+
   testWidgets('a full-screen sheet comes up filling the screen', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(393, 852);

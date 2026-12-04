@@ -379,6 +379,20 @@ abstract final class NativeSheet {
     context.getInheritedWidgetOfExactType<_SheetScope>()?.route._fullScreen.value = true;
   }
 
+  /// Inside a sheet: moves the sheet showing [context] to its largest detent
+  /// and has it rest there, as if dragged up. UIKit lifts a sheet to its
+  /// largest detent while the keyboard is up and drops it back when the
+  /// keyboard goes; a sheet that should stay open after typing calls this
+  /// when its field takes focus. Reported through `onDetentChanged`. Does
+  /// nothing outside a sheet, in a full-screen one, or at the largest detent.
+  static Future<void> expand(BuildContext context) async {
+    if (VeneerBridge.instance.isSheetEngine) {
+      await VeneerBridge.instance.expandSheet();
+      return;
+    }
+    context.getInheritedWidgetOfExactType<_SheetScope>()?.route._expandRequests.value++;
+  }
+
   /// Inside a sheet: asks the app that presented it, which answers through
   /// [setRequestHandler] — e.g. for a fresh credential, or data only the app
   /// holds. A native sheet's engine shares no memory with the app, so this
@@ -510,6 +524,9 @@ class NativeSheetRoute<T> extends PageRoute<T> {
 
   late final ValueNotifier<bool> _fullScreen = ValueNotifier(fullScreen);
 
+  /// Counts [NativeSheet.expand] calls.
+  final ValueNotifier<int> _expandRequests = ValueNotifier(0);
+
   /// Whether the sheet fills the screen, or is growing to.
   bool get isFullScreen => _fullScreen.value;
 
@@ -605,6 +622,7 @@ class NativeSheetRoute<T> extends PageRoute<T> {
   void dispose() {
     _recede.dispose();
     _fullScreen.dispose();
+    _expandRequests.dispose();
     _messages.close();
     super.dispose();
   }
@@ -720,6 +738,7 @@ class _NativeSheetState extends State<_NativeSheet> with TickerProviderStateMixi
     _full.addListener(_changed);
     _route.secondaryAnimation?.addListener(_changed);
     _route._fullScreen.addListener(_fullScreenChanged);
+    _route._expandRequests.addListener(_expandRequested);
   }
 
   void _fullScreenChanged() {
@@ -727,6 +746,12 @@ class _NativeSheetState extends State<_NativeSheet> with TickerProviderStateMixi
     _dragging = false;
     _drag = 0;
     _full.animateTo(1, curve: Curves.easeInOutCubic);
+  }
+
+  void _expandRequested() {
+    if (!mounted || _route.isFullScreen || _heights.isEmpty) return;
+    _keyboardBase = null;
+    _settleTo(_heights.last, 0);
   }
 
   /// 0 on top, 1 fully stepped back behind a sheet above.
@@ -765,6 +790,7 @@ class _NativeSheetState extends State<_NativeSheet> with TickerProviderStateMixi
   void dispose() {
     _route.secondaryAnimation?.removeListener(_changed);
     _route._fullScreen.removeListener(_fullScreenChanged);
+    _route._expandRequests.removeListener(_expandRequested);
     _full.dispose();
     _height.dispose();
     _present.dispose();

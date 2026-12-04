@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.6
+
+- **Sheets:** `NativeSheet.expand(context)`, called inside a sheet, moves it to its largest detent and
+  has it rest there. UIKit lifts a sheet with a text field to its largest detent while the keyboard is
+  up and drops it back to the detent it came from when the keyboard goes, so a peeking sheet collapsed
+  under the first tap after typing. Call it when the field takes focus to keep the sheet open. The
+  move is reported through `onDetentChanged`.
+
 ## 0.25.5
 
 - **Composer:** on Android with three-button navigation, the prompt composer's Flutter version keeps

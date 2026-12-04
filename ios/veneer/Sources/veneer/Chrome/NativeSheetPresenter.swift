@@ -407,6 +407,21 @@ final class NativeSheetSession: NSObject, UISheetPresentationControllerDelegate 
     }
   }
 
+  /// Rests the sheet at its largest detent (`.large` when it has one, else
+  /// the last one given). UIKit only lifts a sheet there for the keyboard
+  /// and drops it back afterwards; selecting the detent keeps it up. False
+  /// when it has no sheet presentation or already rests there.
+  func expand() -> Bool {
+    guard let sheet = controller.sheetPresentationController,
+      let target = detentIds.first(where: { $0 == .large }) ?? detentIds.last,
+      let index = detentIds.firstIndex(of: target),
+      sheet.selectedDetentIdentifier != target
+    else { return false }
+    sheet.animateChanges { sheet.selectedDetentIdentifier = target }
+    onEvent("sheetDetentChanged", ["id": id, "detent": index])
+    return true
+  }
+
   /// Takes a content-sized sheet's view off the screen it measured on.
   static func detachMeasuring(_ controller: UIViewController) {
     guard controller.parent != nil else { return }

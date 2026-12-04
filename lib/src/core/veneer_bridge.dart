@@ -541,6 +541,8 @@ class VeneerBridge {
       await _channel.invokeMethod<bool>('dismissSheet', {'result': result}) ?? false;
 
   /// From inside a native sheet: moves it to a full-screen presentation.
+  Future<bool> expandSheet() async => await _channel.invokeMethod<bool>('expandSheet') ?? false;
+
   Future<bool> fullScreenSheet() async => await _channel.invokeMethod<bool>('fullScreenSheet') ?? false;
 
   Future<Map<String, Object?>> stats() async => await _channel.invokeMapMethod<String, Object?>('getStats') ?? const {};
