@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.7
+
+- **Navigation bar:** `NativeBarTitle.iconSpacing` sets the room between a capsule title's icon and its
+  text, in place of the default for its kind of icon (8 pt beside an avatar-sized icon, else 10). A
+  24 pt avatar used to sit 10 pt from the title with no way to bring it closer.
+
 ## 0.25.6
 
 - **Sheets:** `NativeSheet.expand(context)`, called inside a sheet, moves it to its largest detent and

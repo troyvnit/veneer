@@ -531,7 +531,7 @@ final class TitleCapsuleControl: UIControl {
     stackLeading?.constant = (padding?["left"] as? NSNumber).map { CGFloat($0.doubleValue) }
       ?? (iconFrame.isHidden ? 12 : largeIcon ? 2 : 4)
     stackTrailing?.constant = (padding?["right"] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 8
-    stack.spacing = largeIcon ? 8 : 10
+    stack.spacing = (spec["iconSpacing"] as? NSNumber).map { CGFloat($0.doubleValue) } ?? (largeIcon ? 8 : 10)
     iconWidth?.constant = iconSize
     iconWidth?.isActive = largeIcon
     accessoryView.image = NativeIconDescriptor(spec["accessory"]).flatMap {

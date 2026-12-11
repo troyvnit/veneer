@@ -114,6 +114,7 @@ class NativeBarTitle {
     this.iconSize,
     this.iconPadding,
     this.iconBorderColor,
+    this.iconSpacing,
     this.padding,
     this.alignment = NativeBarTitleAlignment.center,
     this.style,
@@ -154,6 +155,10 @@ class NativeBarTitle {
 
   /// In a [capsule], a 1 pt ring around [icon]'s circle (see [iconPadding]).
   final Color? iconBorderColor;
+
+  /// In a [capsule], the room between [icon] and the title, in place of the
+  /// default for its kind of icon: 8 pt beside an avatar-sized icon, else 10.
+  final double? iconSpacing;
 
   /// In a [capsule], the room between its edges and its content, in place of
   /// the default for its kind of icon. Only the left and right are used.
@@ -351,6 +356,7 @@ class _NativeNavigationBarState extends State<NativeNavigationBar> {
               'iconSize': title.iconSize,
               'iconPadding': title.iconPadding,
               'iconBorderColor': title.iconBorderColor?.toARGB32(),
+              'iconSpacing': title.iconSpacing,
               'padding': title.padding == null ? null : {'left': title.padding!.left, 'right': title.padding!.right},
               'pressable': title.onPressed != null,
             },
@@ -629,7 +635,7 @@ class _FallbackNavigationBar extends StatelessWidget {
                                   ),
                             child: NativeIconView(icon, size: title.iconSize ?? 18, color: style.label),
                           ),
-                          SizedBox(width: _hasLargeIcon(title) ? 8 : 10),
+                          SizedBox(width: title.iconSpacing ?? (_hasLargeIcon(title) ? 8 : 10)),
                         ],
                         Flexible(child: titleText(CrossAxisAlignment.start)),
                         if (title.accessory case final accessory?) ...[

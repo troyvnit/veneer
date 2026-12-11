@@ -101,7 +101,7 @@ void main() {
     expect((trailing.last as Map)['titleStyle'], isNull);
   });
 
-  testWidgets('a capsule title sends its icon circle, padding and whether it is pressable', variant: ios, (
+  testWidgets('a capsule title sends its icon circle, spacing, padding and whether it is pressable', variant: ios, (
     tester,
   ) async {
     Widget page({VoidCallback? onPressed}) => MaterialApp(
@@ -113,6 +113,7 @@ void main() {
           iconSize: 24,
           iconPadding: 8,
           iconBorderColor: const Color(0x0A000000),
+          iconSpacing: 6,
           padding: const EdgeInsets.only(left: 2, right: 14),
           onPressed: onPressed,
         ),
@@ -125,6 +126,7 @@ void main() {
     final title = sent('setNavigationBar').last['title']! as Map;
     expect(title['iconPadding'], 8);
     expect(title['iconBorderColor'], 0x0A000000);
+    expect(title['iconSpacing'], 6);
     expect(title['padding'], {'left': 2.0, 'right': 14.0});
     expect(title['pressable'], isFalse);
 

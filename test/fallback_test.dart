@@ -131,6 +131,28 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('navigation bar replica: a capsule title keeps iconSpacing between its icon and title', (tester) async {
+    Widget page({double? iconSpacing}) => MaterialApp(
+      home: NativeNavigationBar(
+        title: NativeBarTitle(
+          title: 'Assistant',
+          icon: const NativeIcon.icon(Icons.auto_awesome),
+          capsule: true,
+          iconSize: 24,
+          iconSpacing: iconSpacing,
+        ),
+        child: const SizedBox.expand(),
+      ),
+    );
+    double gap() => tester.getTopLeft(find.text('Assistant')).dx - tester.getTopRight(find.byType(NativeIconView)).dx;
+
+    await tester.pumpWidget(page());
+    expect(gap(), 10);
+
+    await tester.pumpWidget(page(iconSpacing: 8));
+    expect(gap(), 8);
+  });
+
   testWidgets('navigation bar replica: a long centred title stays on the bar centre with only a leading button', (
     tester,
   ) async {
