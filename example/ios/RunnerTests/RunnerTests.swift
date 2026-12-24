@@ -459,3 +459,84 @@ final class PromptComposerTests: XCTestCase {
     XCTAssertEqual(shown.capsuleWidth(for: 344), 344 - 2 * (48 + 10), "two 48 pt circles, 10 pt apart")
   }
 }
+
+/// Which touches the tab bar takes, at rest and while UIKit switches tabs.
+@available(iOS 26.0, *)
+final class NativeTabBarHitTests: XCTestCase {
+
+  private var window: UIWindow!
+  private var host: NativeTabBarHost!
+  private var container: UIView { window.rootViewController!.view }
+
+  override func setUpWithError() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+    window = UIWindow(windowScene: scene)
+    window.rootViewController = UIViewController()
+    window.makeKeyAndVisible()
+    host = NativeTabBarHost()
+    select(0)
+    host.attach(to: container, host: window.rootViewController)
+    spin(1)
+  }
+
+  override func tearDown() {
+    host.detach()
+    window.isHidden = true
+    window = nil
+  }
+
+  private func select(_ index: Int) {
+    let items = ["house", "tray", "person"].map { ["title": $0, "icon": ["type": "symbol", "name": $0]] as [String: Any] }
+    host.update([
+      "items": items, "selectedIndex": index,
+      "action": ["title": "Add", "icon": ["type": "symbol", "name": "plus"]] as [String: Any],
+    ])
+  }
+
+  private func spin(_ seconds: TimeInterval) { RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds)) }
+
+  /// The views the tab bar takes a touch with, by point, on a grid over the
+  /// whole screen.
+  private func hits() -> [CGPoint: UIView] {
+    let size = container.bounds.size
+    var hits: [CGPoint: UIView] = [:]
+    for y in stride(from: CGFloat(10), to: size.height, by: 12) {
+      for x in stride(from: CGFloat(10), to: size.width, by: 12) {
+        let point = CGPoint(x: x, y: y)
+        hits[point] = host.hitTest(point, in: container, with: nil)
+      }
+    }
+    return hits
+  }
+
+  /// The part of the tab bar controller's view that holds the tab content.
+  private func contentHolder() throws -> UIView {
+    let content = try XCTUnwrap(host.controller.selectedTab?.viewController?.view)
+    return try XCTUnwrap(host.controller.view.subviews.first { content.isDescendant(of: $0) })
+  }
+
+  func testTheBarTakesTouches() throws {
+    let holder = try contentHolder()
+    let chrome = hits().values.filter { $0 !== host.controller.view && !$0.isDescendant(of: holder) }
+    XCTAssertGreaterThan(chrome.count, 40, "the tabs and the trailing button")
+  }
+
+  /// While it animates between tabs UIKit covers the screen with a temporary
+  /// view. A touch that lands on it loses its end when the view goes, and
+  /// Flutter is left with a finger that never lifts.
+  func testThePageStaysTouchTransparentWhileSwitchingTabs() throws {
+    let atRest = Set(hits().keys)
+    let holder = try contentHolder()
+    select(1)
+    var extra = Set<CGPoint>()
+    var onContent = 0
+    for _ in 0..<40 {
+      spin(0.02)
+      let now = hits()
+      extra.formUnion(Set(now.keys).subtracting(atRest))
+      onContent += now.values.filter { $0.isDescendant(of: holder) }.count
+    }
+    XCTAssertEqual(extra.count, 0, "points outside the bar taken during the switch")
+    XCTAssertEqual(onContent, 0, "touches given to views UIKit may remove")
+  }
+}

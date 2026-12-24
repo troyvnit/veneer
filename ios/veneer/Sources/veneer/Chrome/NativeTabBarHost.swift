@@ -239,14 +239,34 @@ final class NativeTabBarHost: NSObject, UITabBarControllerDelegate {
 
   /// Chrome takes a touch only when it lands on the bar itself (including
   /// the detached trailing button); everywhere else it falls through.
+  ///
+  /// UIKit doesn't always draw the bar inside `tabBar`: on iPad (regular
+  /// width) the floating top bar lives in its own host, and as a side column
+  /// (the iPhone Duo's outer screen) the buttons sit in a toolbar host. So
+  /// rather than look for the bar, this rules out what isn't bar: the part of
+  /// `controller.view` that holds the tab content. Any other view UIKit
+  /// returns is its tab chrome.
   func hitTest(_ point: CGPoint, in container: UIView, with event: UIEvent?) -> UIView? {
     guard !controller.isTabBarHidden else { return nil }
     let local = container.convert(point, to: controller.view)
     guard let hit = controller.view.hitTest(local, with: event), hit !== controller.view else { return nil }
-    if hit.isDescendant(of: controller.tabBar) { return hit }
-    // As a side column (the iPhone Duo's outer screen) UIKit draws the tab
-    // buttons in a toolbar host outside `tabBar`, over the bar's frame.
-    return tabBar.convert(tabBar.bounds, to: controller.view).contains(local) ? hit : nil
+    if hit.isDescendant(of: controller.tabBar) || !isInTabContent(hit) { return hit }
+    // The content takes a touch only over the bar's frame. Never with `hit`
+    // itself: it may be a view UIKit removes when a tab switch finishes, and
+    // a touch whose view is gone never ends for Flutter.
+    return tabBar.convert(tabBar.bounds, to: controller.view).contains(local) ? controller.view : nil
+  }
+
+  /// Whether `view` is in the subview of `controller.view` that holds the
+  /// tabs' content views. The content itself is touch-transparent, but the
+  /// views UIKit wraps it in aren't, nor is the temporary one it lays over
+  /// the whole screen while it animates from one tab to the next.
+  private func isInTabContent(_ view: UIView) -> Bool {
+    guard let branch = controller.view.subviews.first(where: { view.isDescendant(of: $0) }) else { return false }
+    return controller.tabs.contains { tab in
+      guard let content = tab.viewController, content.isViewLoaded else { return false }
+      return content.view.isDescendant(of: branch)
+    }
   }
 
   // MARK: - UITabBarControllerDelegate

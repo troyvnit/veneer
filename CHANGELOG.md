@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.25.8
+
+- **Chrome:** on iPad (regular width) the `NativeChromeScope` tab bar takes taps again. UIKit draws it
+  there as a floating bar at the top, in its own host outside `UITabBar`, so taps on its tabs and its
+  trailing action fell through to Flutter and `onTabSelected` never fired. Hit testing now rules out
+  only the part of the tab bar controller that holds the touch-transparent tab content and passes
+  every other UIKit chrome hit to the bar, without relying on private class names.
+- **Chrome:** a touch beside the tab bar right after a tab switch no longer gets lost. While it animates
+  from one tab to the next, UIKit covers the content with a temporary view. A touch that began on that
+  view never ended for Flutter once the view went, which could leave the page ignoring taps.
+
 ## 0.25.7
 
 - **Navigation bar:** `NativeBarTitle.iconSpacing` sets the room between a capsule title's icon and its

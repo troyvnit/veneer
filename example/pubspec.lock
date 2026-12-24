@@ -341,7 +341,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.25.7"
+    version: "0.25.8"
   vm_service:
     dependency: transitive
     description:
