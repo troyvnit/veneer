@@ -340,6 +340,26 @@ void main() {
     expect(sent, hasLength(2));
   }, variant: TargetPlatformVariant.desktop());
 
+  testWidgets('composer replica with a keyboard attached: Send shows with the first letter', (tester) async {
+    final sent = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: NativeComposer(onSend: sent.add, child: const SizedBox.expand()),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Send').hitTestable(), findsNothing);
+    await tester.enterText(find.byType(TextField), 'hi');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Send'));
+    await tester.pumpAndSettle();
+    expect(sent, ['hi']);
+    expect(find.bySemanticsLabel('Send').hitTestable(), findsNothing);
+  });
+
   testWidgets("a replica's text field has none of the app's own borders", (tester) async {
     const mine = OutlineInputBorder();
     await tester.pumpWidget(

@@ -5,9 +5,9 @@
 - **Web:** apps that use veneer now build for the web, where every widget renders the same Flutter replica
   as on Android. `NativeIcon.imageFile` and `NativeIcon.svgFile` take a URL there, such as the `blob:` one
   of a picked photo.
-- **Composer:** `NativeComposer` can send from a computer. Its Send button only showed above an on-screen
-  keyboard, which a computer never has. Return sends there and Shift-Return starts a new line; pass
-  `returnSends: false` where people write something longer.
+- **Composer:** `NativeComposer`'s replica can send without an on-screen keyboard: on a computer, and on a
+  phone or tablet with a keyboard attached. On a computer Return sends and Shift-Return starts a new line;
+  pass `returnSends: false` where people write something longer.
 - **Composers, search field:** their Flutter replicas no longer pick up the borders an app's
   `InputDecorationTheme` gives its own text fields, such as an outline around the text while typing.
 

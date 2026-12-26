@@ -943,7 +943,9 @@ class _FallbackComposerState extends State<_FallbackComposer> implements _Compos
       ..highlights = _c.highlights
       ..highlightColor = accent;
     final keyboard = mq.viewInsets.bottom;
-    final expanded = _focus.hasFocus && (keyboard > 0 || _onComputer);
+    // A draft needs its Send button too when a keyboard is attached, or after
+    // Back has put the one on screen away.
+    final expanded = _focus.hasFocus && (keyboard > 0 || _onComputer || _text.text.isNotEmpty);
     final base = math.max(keyboard, mq.padding.bottom);
 
     return LayoutBuilder(
