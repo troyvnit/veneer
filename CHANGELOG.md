@@ -5,6 +5,9 @@
 - **Web:** apps that use veneer now build for the web, where every widget renders the same Flutter replica
   as on Android. `NativeIcon.imageFile` and `NativeIcon.svgFile` take a URL there, such as the `blob:` one
   of a picked photo.
+- **Composer:** `NativeComposer` can send from a computer. Its Send button only showed above an on-screen
+  keyboard, which a computer never has. Return sends there and Shift-Return starts a new line; pass
+  `returnSends: false` where people write something longer.
 
 ## 0.25.8
 

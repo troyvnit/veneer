@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart' show CupertinoDynamicColor;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -291,6 +292,53 @@ void main() {
     expect(controller.hasFocus, isFalse);
     expect(calls, isEmpty);
   });
+
+  testWidgets('composer replica on a computer: Send without an on-screen keyboard, and Return sends', (tester) async {
+    final controller = NativeComposerController();
+    final sent = <String>[];
+    Widget app({bool returnSends = true}) => MaterialApp(
+      home: Scaffold(
+        body: NativeComposer(
+          controller: controller,
+          returnSends: returnSends,
+          onSend: sent.add,
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(app());
+    await tester.tap(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'clicked');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Send'), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    expect(sent, ['clicked']);
+    expect(controller.hasFocus, isTrue, reason: 'ready for the next message');
+
+    await tester.enterText(find.byType(TextField), 'typed');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(sent, ['clicked'], reason: 'Shift-Return is a new line');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(sent, ['clicked', 'typed']);
+
+    // An input method still working on the word.
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'chaof',
+        selection: TextSelection.collapsed(offset: 5),
+        composing: TextRange(start: 0, end: 5),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(sent, hasLength(2));
+
+    await tester.pumpWidget(app(returnSends: false));
+    await tester.enterText(find.byType(TextField), 'an article');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(sent, hasLength(2));
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('prompt composer replica: many attachments scroll inside the composer', (tester) async {
     await tester.pumpWidget(

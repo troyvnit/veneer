@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 
 import '../core/fallback_scope.dart';
 import '../core/fallback_style.dart';
@@ -637,6 +638,7 @@ class NativeComposer extends StatefulWidget {
     this.highlights = const [],
     this.maxLines = 6,
     this.clearOnSend = true,
+    this.returnSends = true,
     this.interactiveKeyboardDismissal = true,
     this.onVoiceRecorded,
     this.onVoiceRecordingFailed,
@@ -675,6 +677,11 @@ class NativeComposer extends StatefulWidget {
 
   /// Clear the text natively as soon as it's sent.
   final bool clearOnSend;
+
+  /// On a computer (a web app there), Return sends and Shift-Return starts a
+  /// new line. Pass false where people write something longer. Return always
+  /// starts a new line on phones and tablets.
+  final bool returnSends;
 
   /// Dragging Flutter content down pulls the keyboard with the finger, and
   /// it dismisses or snaps back on release — UIKit's own interactive
@@ -822,12 +829,31 @@ class _FallbackComposerState extends State<_FallbackComposer> implements _Compos
 
   NativeComposer get _c => widget.composer;
 
+  /// No keyboard comes up on screen there, so nothing else tells typing apart.
+  static bool get _onComputer => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux => true,
+    _ => false,
+  };
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    final isReturn = event.logicalKey == LogicalKeyboardKey.enter || event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    if (!isReturn || !_onComputer || !_c.returnSends || HardwareKeyboard.instance.isShiftPressed) {
+      return KeyEventResult.ignored;
+    }
+    // Return is also how an input method finishes a word, as for Vietnamese or Japanese.
+    if (_text.value.isComposingRangeValid && !_text.value.composing.isCollapsed) return KeyEventResult.ignored;
+    if (event is KeyDownEvent) _send();
+    return KeyEventResult.handled;
+  }
+
   @override
   void initState() {
     super.initState();
     widget.controller._backend = this;
     _text.addListener(_onText);
-    _focus.addListener(_onFocus);
+    _focus
+      ..addListener(_onFocus)
+      ..onKeyEvent = _onKey;
   }
 
   @override
@@ -917,7 +943,7 @@ class _FallbackComposerState extends State<_FallbackComposer> implements _Compos
       ..highlights = _c.highlights
       ..highlightColor = accent;
     final keyboard = mq.viewInsets.bottom;
-    final expanded = _focus.hasFocus && keyboard > 0;
+    final expanded = _focus.hasFocus && (keyboard > 0 || _onComputer);
     final base = math.max(keyboard, mq.padding.bottom);
 
     return LayoutBuilder(
@@ -1081,7 +1107,8 @@ class _FallbackComposerState extends State<_FallbackComposer> implements _Compos
                   child: GestureDetector(
                     // Like the native capsule: tapping anywhere on it focuses.
                     onTap: expanded ? null : _focus.requestFocus,
-                    child: card,
+                    // A click on its buttons keeps the focus in the text.
+                    child: TextFieldTapRegion(child: card),
                   ),
                 ),
               ),
