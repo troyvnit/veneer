@@ -158,3 +158,21 @@ class VeneerFallbackStyle extends ThemeExtension<VeneerFallbackStyle> {
     );
   }
 }
+
+/// A replica's text field, which its card or capsule already frames: nothing of
+/// its own, whatever borders the app's [InputDecorationTheme] gives text fields.
+InputDecoration plainFieldDecoration({
+  String? hintText,
+  TextStyle? hintStyle,
+  EdgeInsets contentPadding = EdgeInsets.zero,
+}) => InputDecoration(
+  hintText: hintText,
+  hintStyle: hintStyle,
+  contentPadding: contentPadding,
+  isDense: true,
+  filled: false,
+  border: InputBorder.none,
+  enabledBorder: InputBorder.none,
+  focusedBorder: InputBorder.none,
+  disabledBorder: InputBorder.none,
+);

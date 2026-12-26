@@ -8,6 +8,8 @@
 - **Composer:** `NativeComposer` can send from a computer. Its Send button only showed above an on-screen
   keyboard, which a computer never has. Return sends there and Shift-Return starts a new line; pass
   `returnSends: false` where people write something longer.
+- **Composers, search field:** their Flutter replicas no longer pick up the borders an app's
+  `InputDecorationTheme` gives its own text fields, such as an outline around the text while typing.
 
 ## 0.25.8
 

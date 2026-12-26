@@ -982,10 +982,11 @@ class _FallbackComposerState extends State<_FallbackComposer> implements _Compos
                     cursorColor: accent,
                     textCapitalization: TextCapitalization.sentences,
                     style: _textStyle.copyWith(color: style.label),
-                    decoration: InputDecoration.collapsed(
+                    decoration: plainFieldDecoration(
                       hintText: _c.placeholder,
                       hintStyle: _textStyle.copyWith(color: style.placeholder),
-                    ).copyWith(contentPadding: const EdgeInsets.symmetric(vertical: 11), isDense: true),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                    ),
                   ),
                 ),
               ),

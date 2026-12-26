@@ -888,10 +888,11 @@ class _FallbackPromptComposerState extends State<_FallbackPromptComposer> implem
                     cursorColor: accent,
                     textCapitalization: TextCapitalization.sentences,
                     style: _textStyle.copyWith(color: style.label),
-                    decoration: InputDecoration.collapsed(
+                    decoration: plainFieldDecoration(
                       hintText: _c.placeholder,
                       hintStyle: _textStyle.copyWith(color: style.placeholder),
-                    ).copyWith(contentPadding: const EdgeInsets.symmetric(vertical: _textVertical), isDense: true),
+                      contentPadding: const EdgeInsets.symmetric(vertical: _textVertical),
+                    ),
                   ),
                 ),
               ),

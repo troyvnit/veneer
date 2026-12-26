@@ -269,7 +269,7 @@ class _FallbackSearchField extends StatelessWidget {
                   focusNode: focusNode,
                   style: textStyle,
                   textInputAction: TextInputAction.search,
-                  decoration: InputDecoration.collapsed(
+                  decoration: plainFieldDecoration(
                     hintText: field.placeholder,
                     hintStyle: textStyle.copyWith(color: style.placeholder),
                   ),

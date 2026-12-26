@@ -340,6 +340,21 @@ void main() {
     expect(sent, hasLength(2));
   }, variant: TargetPlatformVariant.desktop());
 
+  testWidgets("a replica's text field has none of the app's own borders", (tester) async {
+    const mine = OutlineInputBorder();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          inputDecorationTheme: const InputDecorationTheme(filled: true, enabledBorder: mine, focusedBorder: mine),
+        ),
+        home: const Scaffold(body: NativeComposer(child: SizedBox.expand())),
+      ),
+    );
+    final decoration = tester.widget<InputDecorator>(find.byType(InputDecorator)).decoration;
+    expect([decoration.enabledBorder, decoration.focusedBorder], everyElement(InputBorder.none));
+    expect(decoration.filled, isFalse);
+  });
+
   testWidgets('prompt composer replica: many attachments scroll inside the composer', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
