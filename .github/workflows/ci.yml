@@ -40,6 +40,8 @@ jobs:
           tool/analyze.sh
       - name: Test
         run: flutter test
+      - name: Test on the web
+        run: flutter test --platform chrome test/web_test.dart
       - name: Publish dry run
         if: matrix.name == 'stable'
         run: flutter pub publish --dry-run

@@ -1,10 +1,11 @@
 import 'dart:async';
-import 'dart:ffi';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import 'platform/frame_call.dart';
+import 'platform/frame_call_stub.dart' if (dart.library.io) 'platform/frame_call_io.dart';
 import 'platform/os_version_stub.dart' if (dart.library.io) 'platform/os_version_io.dart';
 
 /// How per-frame glass geometry reaches the native layer.
@@ -23,9 +24,6 @@ enum VeneerTransport {
   /// meaningless.
   delayedChannel,
 }
-
-typedef _ApplyFrameNative = Void Function(Pointer<Double>, Int32, Int32);
-typedef _ApplyFrameDart = void Function(Pointer<Double>, int, int);
 
 /// Answers a native sheet's [name] request with a value the standard message
 /// codec carries.
@@ -93,10 +91,8 @@ class VeneerBridge {
   VeneerComposerHandlers? _composerHandlers;
   VeneerSearchToolbarHandlers? _searchToolbarHandlers;
 
-  _ApplyFrameDart? _ffiApplyFrame;
-  Pointer<Double>? _ffiBufferPointer;
+  FrameCall? _frameCall;
   int _pluginId = 0;
-  Float64List? _ffiBuffer;
   Future<bool>? _attaching;
   bool _attached = false;
 
@@ -109,9 +105,7 @@ class VeneerBridge {
   void debugReset() {
     _attaching = null;
     _attached = false;
-    _ffiApplyFrame = null;
-    _ffiBufferPointer = null;
-    _ffiBuffer = null;
+    _frameCall = null;
     _shapeTapHandlers.clear();
     _shapeMenuHandlers.clear();
     _shapeSearchHandlers.clear();
@@ -171,13 +165,7 @@ class VeneerBridge {
         final capacity = result?['bufferCapacity'] as int?;
         _pluginId = (result?['pluginId'] as int?) ?? 0;
         if (address != null && address != 0 && bufferAddress != null && capacity != null) {
-          _ffiApplyFrame = Pointer<NativeFunction<_ApplyFrameNative>>.fromAddress(address)
-              // Not `isLeaf`: UIKit can synchronously re-enter Dart from
-              // inside the call (FlutterViewController layout → viewport
-              // metrics), which deadlocks a leaf call.
-              .asFunction<_ApplyFrameDart>();
-          _ffiBufferPointer = Pointer<Double>.fromAddress(bufferAddress);
-          _ffiBuffer = _ffiBufferPointer!.asTypedList(capacity);
+          _frameCall = bindFrameCall(address: address, bufferAddress: bufferAddress, capacity: capacity);
         }
         _attached = true;
         onAttached?.call();
@@ -200,12 +188,11 @@ class VeneerBridge {
   /// Sends a packed geometry frame. See `GlassLayerView.apply` for layout.
   void applyFrame(Float64List frame) {
     if (!_attached) return;
-    final ffi = _ffiApplyFrame;
-    final buffer = _ffiBuffer;
-    if (transport == VeneerTransport.ffi && ffi != null && buffer != null) {
-      assert(frame.length <= buffer.length, 'Too many glass shapes on screen');
-      buffer.setRange(0, frame.length, frame);
-      ffi(_ffiBufferPointer!, frame.length, _pluginId);
+    final call = _frameCall;
+    if (transport == VeneerTransport.ffi && call != null) {
+      assert(frame.length <= call.buffer.length, 'Too many glass shapes on screen');
+      call.buffer.setRange(0, frame.length, frame);
+      call.apply(frame.length, _pluginId);
     } else if (transport == VeneerTransport.delayedChannel) {
       Future<void>.delayed(const Duration(milliseconds: 16), () => _channel.invokeMethod<void>('applyFrame', frame));
     } else {

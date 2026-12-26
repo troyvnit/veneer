@@ -4,11 +4,11 @@
 [![CI](https://github.com/troyvnit/veneer/actions/workflows/ci.yml/badge.svg)](https://github.com/troyvnit/veneer/actions/workflows/ci.yml)
 [![pub points](https://img.shields.io/pub/points/veneer)](https://pub.dev/packages/veneer/score)
 [![likes](https://img.shields.io/pub/likes/veneer)](https://pub.dev/packages/veneer/score)
-[![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey.svg)](#platform-support)
+[![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20Web-lightgrey.svg)](#platform-support)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Real native iOS 26 UI for Flutter apps — Liquid Glass, UIKit bars, sheets, menus and composers —
-driven by your Flutter widget tree, with matching Flutter UI on Android and older iOS.**
+driven by your Flutter widget tree, with matching Flutter UI on Android, the web and older iOS.**
 
 <p align="center">
   <img src="doc/images/hero.jpg" width="900" alt="Wander, the example app: a place page, Explore with glass over photos, and a native booking sheet">
@@ -18,7 +18,7 @@ Veneer puts real UIKit on screen where your Flutter widgets say it should be. Th
 `UITabBarController`, the navigation bar a real `UINavigationBar`, sheets are real
 `UISheetPresentationController` sheets, and glass is real `UIGlassEffect` bending your Flutter pixels —
 with UIKit's own animations, gestures and accessibility. You write ordinary Flutter widgets; on
-Android and iOS 15–25 the same tree renders Flutter replicas, so one codebase serves every platform.
+Android, the web and iOS 15–25 the same tree renders Flutter replicas, so one codebase serves every platform.
 
 **[Components](doc/components.md)** · **[Example app](example)** · **[How it works](doc/architecture.md)** ·
 **[Changelog](CHANGELOG.md)**
@@ -216,8 +216,8 @@ The full reference, with every option and an example for each, is in
 | Platform | What renders |
 |---|---|
 | **iOS 26+** | The native layer: UIKit bars, sheets and composers, Liquid Glass, scroll edge effects |
-| **iOS 15–25, Android** | Flutter replicas of the same UI, matching layout, sizes, positions, colours and corner radii, with solid surfaces instead of glass |
-| Web, desktop | Not supported (the bridge uses `dart:ffi`) |
+| **iOS 15–25, Android, web** | Flutter replicas of the same UI, matching layout, sizes, positions, colours and corner radii, with solid surfaces instead of glass |
+| Desktop | Not supported |
 
 `Veneer.isSupported` tells you which path is active. You rarely need it: every widget picks
 its own path, so app code needs no `Platform.isIOS` checks.

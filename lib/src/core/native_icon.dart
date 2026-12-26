@@ -1,8 +1,8 @@
-import 'dart:io' show File;
-
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import 'platform/file_image_io.dart' if (dart.library.js_interop) 'platform/file_image_web.dart';
 
 /// An icon rendered natively by UIKit — never rasterized by Flutter.
 ///
@@ -51,7 +51,8 @@ sealed class NativeIcon {
   /// An SVG from the app's assets (declared in pubspec `flutter: assets:`).
   const factory NativeIcon.svgAsset(String asset, {String? package, bool tinted}) = _SvgAssetIcon;
 
-  /// An SVG file on disk, e.g. one downloaded at runtime.
+  /// An SVG file on disk, e.g. one downloaded at runtime. On the web [path] is
+  /// a URL.
   const factory NativeIcon.svgFile(String path, {bool tinted}) = _SvgFileIcon;
 
   /// SVG markup.
@@ -63,7 +64,8 @@ sealed class NativeIcon {
   const factory NativeIcon.image(String asset, {String? package, bool circular}) = _ImageAssetIcon;
 
   /// A raster image file on disk, e.g. a photo the user picked or a cached
-  /// avatar. [circular] fills the box and crops it to a circle.
+  /// avatar. On the web [path] is a URL, such as a picked photo's `blob:` one.
+  /// [circular] fills the box and crops it to a circle.
   const factory NativeIcon.imageFile(String path, {bool circular}) = _ImageFileIcon;
 
   /// Wire format for the native side (`NativeIconDescriptor`).
@@ -265,8 +267,8 @@ class NativeIconView extends StatelessWidget {
         fit: fit,
         colorFilter: tint(i.tinted),
       ),
-      final _SvgFileIcon i => SvgPicture.file(
-        File(i.path),
+      final _SvgFileIcon i => SvgPicture(
+        svgFileLoader(i.path),
         width: size,
         height: size,
         fit: fit,
@@ -285,7 +287,7 @@ class NativeIconView extends StatelessWidget {
       ),
       final _ImageFileIcon i => _circular(
         i.circular,
-        Image.file(File(i.path), width: size, height: size, fit: i.circular ? BoxFit.cover : fit),
+        Image(image: fileImage(i.path), width: size, height: size, fit: i.circular ? BoxFit.cover : fit),
       ),
     };
   }

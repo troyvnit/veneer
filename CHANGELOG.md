@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Web:** apps that use veneer now build for the web, where every widget renders the same Flutter replica
+  as on Android. `NativeIcon.imageFile` and `NativeIcon.svgFile` take a URL there, such as the `blob:` one
+  of a picked photo.
+
 ## 0.25.8
 
 - **Chrome:** on iPad (regular width) the `NativeChromeScope` tab bar takes taps again. UIKit draws it

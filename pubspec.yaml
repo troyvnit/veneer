@@ -1,7 +1,7 @@
 name: veneer
 description: >-
   Real native iOS 26 UI for Flutter: Liquid Glass, UIKit bars, sheets, menus and composers driven by
-  Flutter layout, with matching Flutter UI on Android.
+  Flutter layout, with matching Flutter UI on Android and the web.
 version: 0.25.8
 homepage: https://github.com/troyvnit/veneer
 repository: https://github.com/troyvnit/veneer
@@ -57,3 +57,7 @@ flutter:
       android:
         dartPluginClass: VeneerAndroid
         dartFileName: src/platform/veneer_android.dart
+      # Nor on the web.
+      web:
+        pluginClass: VeneerWeb
+        fileName: src/platform/veneer_web.dart
