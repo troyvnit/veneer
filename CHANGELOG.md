@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.25.9
 
 - **Web:** apps that use veneer now build for the web, where every widget renders the same Flutter replica
   as on Android. `NativeIcon.imageFile` and `NativeIcon.svgFile` take a URL there, such as the `blob:` one
