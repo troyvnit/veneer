@@ -529,6 +529,8 @@ final class NativePromptComposerView: ComposerBaseView {
     primaryButton.alpha = primaryVisible ? 1 : 0
     primaryButton.transform = primaryVisible ? .identity : CGAffineTransform(scaleX: 0.5, y: 0.5)
     sendSpinner.center = primaryButton.center
+    // The recording bar hides it; without this it stays hidden for good.
+    sendSpinner.alpha = primaryButton.alpha
 
     replyBanner.frame = CGRect(
       x: Metrics.replyInset,

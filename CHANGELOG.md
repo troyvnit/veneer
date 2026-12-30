@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.10
+
+- **Composer:** on iOS the send button of `NativeComposer` shows its spinner again while `sendBusy` is
+  set after a voice recording. The recording bar hid the spinner and nothing brought it back, so the
+  button stayed a blank circle until the composer was rebuilt.
+
 ## 0.25.9
 
 - **Web:** apps that use veneer now build for the web, where every widget renders the same Flutter replica
